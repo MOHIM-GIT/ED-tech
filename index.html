@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MohimDas — Premium EdTech Platform</title>
+<title>CodeLX — Premium EdTech Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -252,7 +252,7 @@ footer span{color:var(--gold)}
 
 <!-- LOADING -->
 <div id="loading">
-  <div class="loader-logo">MohimDas</div>
+  <div class="loader-logo">CodeLX</div>
   <div style="color:#8892A4;font-size:0.85rem;margin-top:0.25rem">Premium EdTech Platform</div>
   <div class="loader-bar"><div class="loader-fill"></div></div>
 </div>
@@ -267,13 +267,103 @@ footer span{color:var(--gold)}
 
 <!-- NAV -->
 <nav id="navbar">
-  <div class="nav-logo">MohimDas</div>
+  <div class="nav-logo">CodeLX</div>
   <div class="nav-links">
     <a onclick="scrollTo('#workshops')">Workshops</a>
     <a onclick="scrollTo('#about')">About</a>
+    <a onclick="openNavPlayground()" style="display:flex;align-items:center;gap:0.3rem">💻 Playground</a>
+    <a onclick="openNavNotice()" style="display:flex;align-items:center;gap:0.3rem">📢 Notices</a>
+    <a onclick="openNavPDF()" style="display:flex;align-items:center;gap:0.3rem">📄 Upload PDF</a>
     <button id="nav-auth-btn" class="nav-btn" onclick="showLogin()">Sign In</button>
   </div>
 </nav>
+
+<!-- NAV PLAYGROUND MODAL -->
+<div class="modal-overlay" id="nav-playground-modal">
+  <div class="modal" style="max-width:820px;width:96vw;padding:1.5rem">
+    <button class="modal-close" onclick="closeModal('nav-playground-modal')">✕</button>
+    <h2 style="font-family:'Playfair Display',serif;margin-bottom:0.25rem">💻 Code Playground</h2>
+    <p class="sub">Write & run code instantly — no login needed</p>
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;margin-bottom:0.75rem">
+      <select class="lang-select" id="nav-lang-picker" onchange="navChangeLang()" style="padding:0.55rem 1rem;border-radius:10px;font-size:0.88rem">
+        <option value="python">🐍 Python</option>
+        <option value="js">🟨 JavaScript</option>
+        <option value="html">🌐 HTML/CSS</option>
+        <option value="c">🔵 C</option>
+        <option value="cpp">⚡ C++</option>
+        <option value="java">☕ Java</option>
+        <option value="sql">🗃️ SQL</option>
+        <option value="bash">🐚 Bash</option>
+      </select>
+      <button class="pg-run-btn" onclick="navRunCode()">▶ Run Code</button>
+      <button class="pg-clear-btn" onclick="navClearOutput()">Clear</button>
+      <button class="pg-clear-btn" onclick="navLoadTemplate()">Template</button>
+      <span id="nav-run-status" style="font-size:0.75rem;color:var(--green);margin-left:0.25rem">Ready</span>
+    </div>
+    <div class="playground-wrap" style="border-radius:14px">
+      <div class="pg-editor">
+        <div class="pg-header"><span id="nav-pg-lang-label">🐍 Python Editor</span><span style="color:var(--green);font-size:0.75rem">● Live</span></div>
+        <textarea id="nav-code-editor" spellcheck="false" style="min-height:260px">print("Hello, CodeLX! 👋")
+print("Welcome to the Code Playground!")
+
+for i in range(1, 6):
+    print(f"Line {i}: {'⭐' * i}")</textarea>
+      </div>
+      <div class="pg-output">
+        <div class="pg-header"><span>📺 Output</span></div>
+        <pre id="nav-code-output" style="min-height:260px">Press ▶ Run to execute...</pre>
+      </div>
+    </div>
+    <div id="nav-html-preview-wrap" style="display:none;margin-top:0.75rem">
+      <div class="pg-header" style="border-radius:12px 12px 0 0;background:var(--dark3);border:1px solid var(--border);padding:0.6rem 1rem"><span>🌐 HTML Preview</span></div>
+      <iframe id="nav-html-preview" style="width:100%;height:260px;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;background:#fff"></iframe>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:0.75rem">ℹ️ Python & JS run in-browser. C/C++/Java/SQL show simulated output. HTML/CSS renders live.</p>
+  </div>
+</div>
+
+<!-- NAV NOTICE MODAL -->
+<div class="modal-overlay" id="nav-notice-modal">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('nav-notice-modal')">✕</button>
+    <h2 style="font-family:'Playfair Display',serif;margin-bottom:0.25rem">📢 Notice Board</h2>
+    <p class="sub">Latest announcements from CodeLX</p>
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem">
+      <button onclick="navFilterNotices('all')" id="nf-all" class="admin-tab active" style="font-size:0.73rem">All</button>
+      <button onclick="navFilterNotices('urgent')" id="nf-urgent" class="admin-tab" style="font-size:0.73rem">🔴 Urgent</button>
+      <button onclick="navFilterNotices('important')" id="nf-imp" class="admin-tab" style="font-size:0.73rem">🟡 Important</button>
+      <button onclick="navFilterNotices('info')" id="nf-info" class="admin-tab" style="font-size:0.73rem">🔵 Info</button>
+    </div>
+    <div id="nav-notices-container" style="max-height:360px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- NAV PDF UPLOAD MODAL -->
+<div class="modal-overlay" id="nav-pdf-modal">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('nav-pdf-modal')">✕</button>
+    <h2 style="font-family:'Playfair Display',serif;margin-bottom:0.25rem">📄 Upload PDF</h2>
+    <p class="sub">Upload a PDF to read or share study material</p>
+    <div id="pdf-drop-zone" style="border:2px dashed rgba(240,180,41,0.4);border-radius:16px;padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:all 0.3s;margin-bottom:1rem" onclick="document.getElementById('pdf-file-input').click()" ondragover="event.preventDefault();this.style.background='rgba(240,180,41,0.06)'" ondragleave="this.style.background=''" ondrop="handlePDFDrop(event)">
+      <div style="font-size:3rem;margin-bottom:0.75rem">📂</div>
+      <div style="font-weight:600;margin-bottom:0.3rem">Click or drag & drop a PDF</div>
+      <div style="color:var(--muted);font-size:0.82rem">Supports PDF files up to 20MB</div>
+      <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="handlePDFSelect(event)">
+    </div>
+    <div id="pdf-preview-section" style="display:none">
+      <div style="background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem">
+        <span style="font-size:2rem">📄</span>
+        <div style="flex:1;min-width:0">
+          <div id="pdf-file-name" style="font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">file.pdf</div>
+          <div id="pdf-file-size" style="color:var(--muted);font-size:0.78rem">0 KB</div>
+        </div>
+        <button onclick="clearPDF()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;padding:0.3rem 0.6rem;border-radius:8px;cursor:pointer;font-size:0.75rem">Remove</button>
+      </div>
+      <iframe id="pdf-viewer-frame" style="width:100%;height:400px;border:1px solid var(--border);border-radius:12px;background:#fff"></iframe>
+    </div>
+    <div id="pdf-uploaded-list" style="margin-top:1rem"></div>
+  </div>
+</div>
 
 <!-- HOME PAGE -->
 <div id="home-page">
@@ -282,7 +372,7 @@ footer span{color:var(--gold)}
   <div class="orb orb1"></div><div class="orb orb2"></div>
   <div class="hero-content">
     <div class="hero-badge">🎓 India's Premium Online Classes</div>
-    <h1 class="hero-title">Learn with<br><span>Mohim Das</span></h1>
+    <h1 class="hero-title">Learn with<br><span>CodeLX</span></h1>
     <p class="hero-sub">Master your subjects with expert-led live classes, interactive coding playground, and real-time student rankings — all in one premium platform.</p>
     <div class="hero-actions">
       <button class="btn-primary" onclick="showSignup()">Start Learning Free →</button>
@@ -344,7 +434,7 @@ footer span{color:var(--gold)}
 <section class="public-section" id="about">
   <div style="text-align:center;margin-bottom:1rem">
     <div class="section-label">About the Platform</div>
-    <h2 class="section-title">Why Choose MohimDas?</h2>
+    <h2 class="section-title">Why Choose CodeLX?</h2>
   </div>
   <div class="about-grid">
     <div class="card"><div style="font-size:2rem;margin-bottom:0.75rem">📚</div><h3 style="margin-bottom:0.5rem">Curated Notes</h3><p style="color:var(--muted);font-size:0.9rem">Expert study materials designed for maximum retention and exam success.</p></div>
@@ -479,7 +569,7 @@ footer span{color:var(--gold)}
                 <span id="pg-lang-label">🐍 Python Editor</span>
                 <span style="color:var(--green);font-size:0.75rem">● Ready</span>
               </div>
-              <textarea id="code-editor" spellcheck="false" placeholder="Write your code here...">print("Hello, MohimDas! 👋")
+              <textarea id="code-editor" spellcheck="false" placeholder="Write your code here...">print("Hello, CodeLX! 👋")
 print("Welcome to the Coding Playground!")
 
 # Try some Python
@@ -620,7 +710,7 @@ for i in range(1, 6):
       <p class="switch-text">No account? <a onclick="switchToSignup()">Create one</a></p>
     </div>
     <div id="signup-form" style="display:none">
-      <h2>Join MohimDas</h2>
+      <h2>Join CodeLX</h2>
       <p class="sub">Create your free account today</p>
       <div class="form-group"><label>Full Name</label><input type="text" id="signup-name" placeholder="Your name"></div>
       <div class="form-group"><label>Email</label><input type="email" id="signup-email" placeholder="you@example.com"></div>
@@ -647,10 +737,10 @@ for i in range(1, 6):
         <div style="color:#000;font-size:0.75rem;font-weight:700;margin-top:0.5rem">Scan to Pay</div>
       </div>
     </div>
-    <div class="upi-id">📱 UPI ID: mohimdas300@oksbi</div>
+    <div class="upi-id">📱 UPI ID: codelx@upi</div>
     <div class="payment-steps">
       <div class="payment-step"><div class="step-num">1</div> Open any UPI app (PhonePe, GPay, Paytm)</div>
-      <div class="payment-step"><div class="step-num">2</div> Scan QR code or pay to mohimdas300@oksbi</div>
+      <div class="payment-step"><div class="step-num">2</div> Scan QR code or pay to codelx@upi</div>
       <div class="payment-step"><div class="step-num">3</div> Enter amount ₹249 and complete payment</div>
       <div class="payment-step"><div class="step-num">4</div> Click the button below to confirm</div>
     </div>
@@ -670,8 +760,8 @@ for i in range(1, 6):
 </div>
 
 <footer>
-  <p>Built with ❤️ by <span>Mohim Das</span> · Premium EdTech Platform © 2025</p>
-  <p style="margin-top:0.5rem;font-size:0.75rem">UPI: mohimdas300@oksbi · Google Meet: meet.google.com/ftw-jbid-bqg</p>
+  <p>Built with ❤️ by <span>CodeLX Team</span> · Premium EdTech Platform © 2025</p>
+  <p style="margin-top:0.5rem;font-size:0.75rem">Google Meet: meet.google.com/ftw-jbid-bqg</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -679,7 +769,7 @@ for i in range(1, 6):
 // ===================== STATE =====================
 let users=JSON.parse(localStorage.getItem('md_users')||'[]');
 let notices=JSON.parse(localStorage.getItem('md_notices')||JSON.stringify([
-  {id:1,msg:"🎉 Welcome to MohimDas Premium Platform! Join us for live classes.",type:"important",time:"Just now"},
+  {id:1,msg:"🎉 Welcome to CodeLX Premium Platform! Join us for live classes.",type:"important",time:"Just now"},
   {id:2,msg:"📅 Class schedule updated: Mon–Sat 7:00 PM IST. Don't miss out!",type:"info",time:"2 hours ago"},
   {id:3,msg:"⚠️ Tomorrow's class shifted to 8:00 PM due to special session.",type:"urgent",time:"Yesterday"}
 ]));
@@ -959,12 +1049,12 @@ function renderLeaderboard(){
 
 // ===================== PLAYGROUND =====================
 const langTemplates={
-  python:`print("Hello, MohimDas! 👋")\nprint("Welcome to the Playground!")\n\n# Python example\nfor i in range(1, 6):\n    print(f"Line {i}: {'⭐' * i}")\n\n# Simple function\ndef greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Student"))`,
-  js:`console.log("Hello, MohimDas! 👋");\nconsole.log("Welcome to the JS Playground!");\n\n// JavaScript example\nconst nums = [1, 2, 3, 4, 5];\nconst squares = nums.map(n => n * n);\nconsole.log("Squares:", squares);\n\n// Arrow function\nconst greet = (name) => \`Hello, \${name}!\`;\nconsole.log(greet("Student"));`,
-  html:`<!DOCTYPE html>\n<html>\n<head>\n  <title>My Page</title>\n  <style>\n    body { background: #060810; color: #F0B429;\n      font-family: 'DM Sans', sans-serif;\n      display: flex; align-items: center;\n      justify-content: center; height: 100vh;\n      flex-direction: column; gap: 1rem; }\n    h1 { font-size: 2rem; }\n    button { background: #F0B429; color: #000;\n      border: none; padding: 0.75rem 2rem;\n      border-radius: 50px; font-weight: 700;\n      cursor: pointer; font-size: 1rem; }\n  </style>\n</head>\n<body>\n  <h1>🎓 MohimDas</h1>\n  <p>Learning is power!</p>\n  <button onclick="alert('Keep learning!')">Click Me!</button>\n</body>\n</html>`,
-  c:`#include <stdio.h>\n\nint main() {\n    printf("Hello, MohimDas!\\n");\n    printf("Welcome to C Programming!\\n");\n    \n    // Simple loop\n    for (int i = 1; i <= 5; i++) {\n        printf("Line %d\\n", i);\n    }\n    \n    return 0;\n}`,
-  cpp:`#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    cout << "Hello, MohimDas!" << endl;\n    cout << "Welcome to C++!" << endl;\n    \n    vector<int> nums = {1, 2, 3, 4, 5};\n    for (int n : nums) {\n        cout << "Number: " << n << endl;\n    }\n    \n    return 0;\n}`,
-  java:`public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, MohimDas!");\n        System.out.println("Welcome to Java!");\n        \n        // Simple loop\n        for (int i = 1; i <= 5; i++) {\n            System.out.println("Line " + i);\n        }\n    }\n}`,
+  python:`print("Hello, CodeLX! 👋")\nprint("Welcome to the Playground!")\n\n# Python example\nfor i in range(1, 6):\n    print(f"Line {i}: {'⭐' * i}")\n\n# Simple function\ndef greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Student"))`,
+  js:`console.log("Hello, CodeLX! 👋");\nconsole.log("Welcome to the JS Playground!");\n\n// JavaScript example\nconst nums = [1, 2, 3, 4, 5];\nconst squares = nums.map(n => n * n);\nconsole.log("Squares:", squares);\n\n// Arrow function\nconst greet = (name) => \`Hello, \${name}!\`;\nconsole.log(greet("Student"));`,
+  html:`<!DOCTYPE html>\n<html>\n<head>\n  <title>My Page</title>\n  <style>\n    body { background: #060810; color: #F0B429;\n      font-family: 'DM Sans', sans-serif;\n      display: flex; align-items: center;\n      justify-content: center; height: 100vh;\n      flex-direction: column; gap: 1rem; }\n    h1 { font-size: 2rem; }\n    button { background: #F0B429; color: #000;\n      border: none; padding: 0.75rem 2rem;\n      border-radius: 50px; font-weight: 700;\n      cursor: pointer; font-size: 1rem; }\n  </style>\n</head>\n<body>\n  <h1>🎓 CodeLX</h1>\n  <p>Learning is power!</p>\n  <button onclick="alert('Keep learning!')">Click Me!</button>\n</body>\n</html>`,
+  c:`#include <stdio.h>\n\nint main() {\n    printf("Hello, CodeLX!\\n");\n    printf("Welcome to C Programming!\\n");\n    \n    // Simple loop\n    for (int i = 1; i <= 5; i++) {\n        printf("Line %d\\n", i);\n    }\n    \n    return 0;\n}`,
+  cpp:`#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    cout << "Hello, CodeLX!" << endl;\n    cout << "Welcome to C++!" << endl;\n    \n    vector<int> nums = {1, 2, 3, 4, 5};\n    for (int n : nums) {\n        cout << "Number: " << n << endl;\n    }\n    \n    return 0;\n}`,
+  java:`public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, CodeLX!");\n        System.out.println("Welcome to Java!");\n        \n        // Simple loop\n        for (int i = 1; i <= 5; i++) {\n            System.out.println("Line " + i);\n        }\n    }\n}`,
   sql:`-- SQL Playground\nCREATE TABLE students (\n  id INT PRIMARY KEY,\n  name VARCHAR(100),\n  score INT\n);\n\nINSERT INTO students VALUES\n  (1, 'Rahul Sharma', 982),\n  (2, 'Priya Patel', 847),\n  (3, 'Amit Kumar', 756);\n\n-- Query all students ordered by score\nSELECT * FROM students ORDER BY score DESC;`,
   bash:`#!/bin/bash\necho "Hello, MohimDas!"\necho "Welcome to Bash Scripting!"\n\n# Variables\nNAME="Student"\nSCORE=847\n\necho "Name: $NAME"\necho "Score: $SCORE"\n\n# Loop\nfor i in 1 2 3 4 5; do\n    echo "Line $i"\ndone`
 };
@@ -1019,11 +1109,11 @@ function runCode(){
     } else {
       // Simulated output for C, C++, Java, SQL, Bash
       const simOutputs={
-        c:`Hello, MohimDas!\nWelcome to C Programming!\nLine 1\nLine 2\nLine 3\nLine 4\nLine 5\n\n[Simulated C output — use GCC for full compilation]`,
-        cpp:`Hello, MohimDas!\nWelcome to C++!\nNumber: 1\nNumber: 2\nNumber: 3\nNumber: 4\nNumber: 5\n\n[Simulated C++ output — use g++ for full compilation]`,
-        java:`Hello, MohimDas!\nWelcome to Java!\nLine 1\nLine 2\nLine 3\nLine 4\nLine 5\n\n[Simulated Java output — use javac for full compilation]`,
+        c:`Hello, CodeLX!\nWelcome to C Programming!\nLine 1\nLine 2\nLine 3\nLine 4\nLine 5\n\n[Simulated C output — use GCC for full compilation]`,
+        cpp:`Hello, CodeLX!\nWelcome to C++!\nNumber: 1\nNumber: 2\nNumber: 3\nNumber: 4\nNumber: 5\n\n[Simulated C++ output — use g++ for full compilation]`,
+        java:`Hello, CodeLX!\nWelcome to Java!\nLine 1\nLine 2\nLine 3\nLine 4\nLine 5\n\n[Simulated Java output — use javac for full compilation]`,
         sql:`Query executed successfully.\n\n+----+---------------+-------+\n| id | name          | score |\n+----+---------------+-------+\n|  1 | Rahul Sharma  |   982 |\n|  2 | Priya Patel   |   847 |\n|  3 | Amit Kumar    |   756 |\n+----+---------------+-------+\n3 rows in set\n\n[Simulated SQL output]`,
-        bash:`Hello, MohimDas!\nWelcome to Bash Scripting!\nName: Student\nScore: 847\nLine 1\nLine 2\nLine 3\nLine 4\nLine 5\n\n[Simulated Bash output]`
+        bash:`Hello, CodeLX!\nWelcome to Bash Scripting!\nName: Student\nScore: 847\nLine 1\nLine 2\nLine 3\nLine 4\nLine 5\n\n[Simulated Bash output]`
       };
       out.textContent=simOutputs[lang]||'Code executed successfully.\n[Simulated output]';
       status.style.color='var(--green)';status.textContent='✓ Simulated';
@@ -1094,6 +1184,96 @@ function renderAdminNotes(){
   list.innerHTML=notesList.map((n,i)=>`<div class="notice-row"><span style="font-size:0.85rem;flex:1">📄 ${n.title}</span><button class="del-btn" onclick="delNote(${i})">Delete</button></div>`).join('');
 }
 function delNote(i){notesList.splice(i,1);save();renderAdminNotes();renderNotes();toast('🗑 Note removed')}
+
+// ===================== NAV PLAYGROUND =====================
+const navTemplates={
+  python:`print("Hello, CodeLX! 👋")\nprint("Welcome to the Coding Playground!")\n\nfor i in range(1, 6):\n    print(f"Line {i}: {'⭐' * i}")`,
+  js:`// JavaScript Playground\nconsole.log("Hello, CodeLX! 👋");\nconst nums = [1,2,3,4,5];\nnums.forEach(n => console.log("Line " + n));`,
+  html:`<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;text-align:center;padding:2rem">\n  <h1 style="color:#F0B429">Hello, CodeLX! 👋</h1>\n  <p>Welcome to HTML Playground</p>\n</body>\n</html>`,
+  c:`#include <stdio.h>\nint main() {\n    printf("Hello, CodeLX!\\n");\n    for(int i=1;i<=5;i++) printf("Line %d\\n",i);\n    return 0;\n}`,
+  cpp:`#include <iostream>\nusing namespace std;\nint main() {\n    cout << "Hello, CodeLX!" << endl;\n    for(int i=1;i<=5;i++) cout << "Number: " << i << endl;\n    return 0;\n}`,
+  java:`public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, CodeLX!");\n        for(int i=1;i<=5;i++) System.out.println("Line "+i);\n    }\n}`,
+  sql:`SELECT * FROM students\nWHERE score > 700\nORDER BY score DESC\nLIMIT 5;`,
+  bash:`#!/bin/bash\necho "Hello, CodeLX!"\nfor i in 1 2 3 4 5; do\n  echo "Line $i"\ndone`
+};
+function openNavPlayground(){openModal('nav-playground-modal');}
+function navChangeLang(){
+  const lang=document.getElementById('nav-lang-picker').value;
+  const labels={python:'🐍 Python Editor',js:'🟨 JavaScript Editor',html:'🌐 HTML/CSS Editor',c:'🔵 C Editor',cpp:'⚡ C++ Editor',java:'☕ Java Editor',sql:'🗃️ SQL Editor',bash:'🐚 Bash Editor'};
+  document.getElementById('nav-pg-lang-label').textContent=labels[lang]||'Editor';
+  document.getElementById('nav-html-preview-wrap').style.display='none';
+}
+function navLoadTemplate(){
+  const lang=document.getElementById('nav-lang-picker').value;
+  document.getElementById('nav-code-editor').value=navTemplates[lang]||'// Write your code here';
+  navChangeLang();
+}
+function navRunCode(){
+  const lang=document.getElementById('nav-lang-picker').value;
+  const code=document.getElementById('nav-code-editor').value;
+  const out=document.getElementById('nav-code-output');
+  const status=document.getElementById('nav-run-status');
+  out.textContent='⚙️ Running...';status.style.color='var(--gold)';status.textContent='Running...';
+  setTimeout(()=>{
+    if(lang==='js'){
+      const logs=[];const orig=console.log;console.log=(...a)=>logs.push(a.map(String).join(' '));
+      try{eval(code);}catch(e){logs.push('Error: '+e.message);}
+      console.log=orig;
+      out.textContent=logs.join('\n')||'(no output)';status.style.color='var(--green)';status.textContent='✓ Done';
+    } else if(lang==='html'){
+      document.getElementById('nav-html-preview-wrap').style.display='block';
+      document.getElementById('nav-html-preview').srcdoc=code;
+      out.textContent='HTML rendered below ↓';status.style.color='var(--green)';status.textContent='✓ Rendered';
+    } else if(lang==='python'){
+      const lines=code.split('\n');const results=[];
+      lines.forEach(line=>{const m=line.match(/^print\((.+)\)$/);if(m){let val=m[1].trim();try{val=eval(val.replace(/f"([^"]*)"/, (_,s)=>`\`${s.replace(/\{([^}]+)\}/g,'${$1}')}\``))||val;}catch(e){}results.push(String(val).replace(/^['"]|['"]$/g,''));}});
+      out.textContent=results.length?results.join('\n'):'(Python simulation: only print() shown)\n'+code;status.style.color='var(--green)';status.textContent='✓ Simulated';
+    } else {
+      const sim={c:`Hello, CodeLX!\nWelcome to C!\nLine 1\nLine 2\nLine 3\n[Simulated C output]`,cpp:`Hello, CodeLX!\nWelcome to C++!\nNumber: 1\nNumber: 2\nNumber: 3\n[Simulated C++ output]`,java:`Hello, CodeLX!\nWelcome to Java!\nLine 1\nLine 2\nLine 3\n[Simulated Java output]`,sql:`+----+---------------+-------+\n| id | name          | score |\n+----+---------------+-------+\n|  1 | Rahul Sharma  |   982 |\n|  2 | Priya Patel   |   847 |\n+----+---------------+-------+\n[Simulated SQL output]`,bash:`Hello, CodeLX!\nLine 1\nLine 2\nLine 3\n[Simulated Bash output]`};
+      out.textContent=sim[lang]||'Code executed.\n[Simulated output]';status.style.color='var(--green)';status.textContent='✓ Simulated';
+    }
+  },380);
+}
+function navClearOutput(){document.getElementById('nav-code-output').textContent='Press ▶ Run to execute...';document.getElementById('nav-html-preview-wrap').style.display='none';document.getElementById('nav-run-status').textContent='Ready';document.getElementById('nav-run-status').style.color='var(--green)';}
+
+// ===================== NAV NOTICES =====================
+let navNoticeFilter='all';
+function openNavNotice(){renderNavNotices();openModal('nav-notice-modal');}
+function renderNavNotices(){
+  const c=document.getElementById('nav-notices-container');
+  const filtered=navNoticeFilter==='all'?notices:notices.filter(n=>n.type===navNoticeFilter);
+  if(!filtered.length){c.innerHTML='<div style="text-align:center;color:var(--muted);padding:2rem">No notices yet.</div>';return;}
+  c.innerHTML=filtered.map((n,i)=>`<div class="ultra-notice ${n.type}" style="animation:slideIn 0.4s ${i*0.1}s ease both"><div class="notice-badge ${n.type}">${n.type==='urgent'?'🔴 URGENT':n.type==='important'?'🟡 IMPORTANT':'🔵 INFO'}</div><div style="font-size:0.9rem;line-height:1.5">${n.msg}</div><div class="notice-time">🕐 ${n.time||'Recent'}</div></div>`).join('');
+}
+function navFilterNotices(type){
+  navNoticeFilter=type;
+  document.querySelectorAll('[id^="nf-"]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nf-'+type).classList.add('active');
+  renderNavNotices();
+}
+
+// ===================== NAV PDF UPLOAD =====================
+let uploadedPDFs=[];
+function openNavPDF(){renderUploadedPDFs();openModal('nav-pdf-modal');}
+function handlePDFSelect(e){const f=e.target.files[0];if(f)loadPDF(f);}
+function handlePDFDrop(e){e.preventDefault();document.getElementById('pdf-drop-zone').style.background='';const f=e.dataTransfer.files[0];if(f&&f.type==='application/pdf')loadPDF(f);else toast('⚠️ Please drop a PDF file');}
+function loadPDF(file){
+  if(file.size>20*1024*1024){toast('⚠️ File too large (max 20MB)');return;}
+  document.getElementById('pdf-file-name').textContent=file.name;
+  document.getElementById('pdf-file-size').textContent=(file.size/1024).toFixed(1)+' KB';
+  const url=URL.createObjectURL(file);
+  document.getElementById('pdf-viewer-frame').src=url;
+  document.getElementById('pdf-preview-section').style.display='block';
+  uploadedPDFs.unshift({name:file.name,size:(file.size/1024).toFixed(1)+' KB',url,date:new Date().toLocaleDateString('en-IN')});
+  renderUploadedPDFs();
+  toast('✅ PDF loaded: '+file.name);
+}
+function clearPDF(){document.getElementById('pdf-preview-section').style.display='none';document.getElementById('pdf-file-input').value='';}
+function renderUploadedPDFs(){
+  const c=document.getElementById('pdf-uploaded-list');
+  if(!uploadedPDFs.length){c.innerHTML='';return;}
+  c.innerHTML='<div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:1px">Recent Uploads</div>'+uploadedPDFs.slice(0,5).map((p,i)=>`<div class="note-item" style="margin-bottom:0.5rem"><div style="display:flex;align-items:center;gap:0.6rem"><span>📄</span><div><div style="font-size:0.85rem;font-weight:500">${p.name}</div><div style="font-size:0.73rem;color:var(--muted)">${p.size} · ${p.date}</div></div></div><a href="${p.url}" target="_blank" style="color:var(--gold);font-size:0.8rem;font-weight:600;border:1px solid rgba(240,180,41,0.3);padding:0.3rem 0.8rem;border-radius:8px;text-decoration:none">Open →</a></div>`).join('');
+}
 
 // ===================== MODALS =====================
 function openModal(id){document.getElementById(id).classList.add('show')}
